@@ -1,0 +1,1490 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Sparkles,
+  ShieldCheck,
+  HeartHandshake,
+  Award,
+  Cpu,
+  Smile,
+  Stethoscope,
+  Syringe,
+  Wrench,
+  Baby,
+  CheckCircle2,
+  Calendar,
+  Clock,
+  Phone,
+  MapPin,
+  MessageCircle,
+  ChevronDown,
+  Menu,
+  X,
+  Star,
+  ArrowRight,
+  ExternalLink,
+  AlertCircle,
+  UserCheck,
+  Sparkle,
+} from 'lucide-react';
+
+// ============================================================================
+// EDITABLE CLINIC CONFIGURATION
+// Clinic owners can easily update clinic details, dentist info, and timings here.
+// ============================================================================
+const CLINIC_CONFIG = {
+  name: 'SmileCare Dental Clinic',
+  tagline: 'Gentle, Modern & Personalized Dental Care',
+  phoneDisplay: '+91 8013892296',
+  phoneRaw: '918013892296',
+  telLink: 'tel:+918013892296',
+  whatsappBaseUrl: 'https://wa.me/918013892296',
+  floatingWhatsappUrl:
+    'https://wa.me/918013892296?text=Hello%2C%20I%20would%20like%20to%20book%20a%20dental%20appointment.%20Please%20let%20me%20know%20the%20available%20dates%20and%20timings.%20Thank%20you!',
+  address: {
+    line1: '42 Park Street, Near Park Street Metro Station',
+    line2: 'Kolkata, West Bengal 700016',
+    note: 'Editable Demo Address',
+    mapsQueryUrl: 'https://www.google.com/maps/search/?api=1&query=Park+Street+Kolkata+West+Bengal+700016',
+  },
+  openingHours: [
+    { days: 'Monday – Saturday', hours: '10:00 AM – 8:00 PM' },
+    { days: 'Sunday', hours: '10:30 AM – 2:00 PM (By Appointment)' },
+  ],
+  dentist: {
+    name: 'Dr. Ananya Sen (Demo Placeholder)',
+    qualification: 'BDS, MDS (Conservative Dentistry & Endodontics)',
+    experience: '12+ Years of Clinical Experience (Demo)',
+    bio: 'At SmileCare Dental Clinic, we believe every dental visit should feel calm, transparent, and reassuring. Combining evidence-based dentistry with modern painless techniques, we tailor every treatment plan to your comfort and long-term oral health.',
+  },
+  images: {
+    hero: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+    dentist: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=900&q=85',
+  },
+};
+
+// ============================================================================
+// DATA DEFINITIONS
+// ============================================================================
+interface ServiceItem {
+  id: string;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+}
+
+const SERVICES_LIST: ServiceItem[] = [
+  {
+    id: 'cleaning',
+    title: 'Teeth Cleaning & Scaling',
+    description:
+      'Gentle ultrasonic scaling and polishing to remove plaque, tartar, and surface stains for healthier gums.',
+    icon: <Sparkles className="w-6 h-6 text-sky-600" />,
+  },
+  {
+    id: 'whitening',
+    title: 'Teeth Whitening',
+    description:
+      'Safe, enamel-friendly professional whitening treatments designed to brighten your smile noticeably.',
+    icon: <Sparkle className="w-6 h-6 text-teal-600" />,
+  },
+  {
+    id: 'root-canal',
+    title: 'Root Canal Treatment',
+    description:
+      'Painless, precision-guided endodontic therapy to save infected teeth and relieve toothache comfortably.',
+    icon: <Stethoscope className="w-6 h-6 text-sky-600" />,
+  },
+  {
+    id: 'implants',
+    title: 'Dental Implants',
+    description:
+      'Natural-looking, durable tooth replacements that restore full chewing function and smile confidence.',
+    icon: <ShieldCheck className="w-6 h-6 text-teal-600" />,
+  },
+  {
+    id: 'braces',
+    title: 'Braces & Orthodontics',
+    description:
+      'Modern metal, ceramic, and clear aligner solutions to gently align teeth for teens and adults.',
+    icon: <Smile className="w-6 h-6 text-sky-600" />,
+  },
+  {
+    id: 'extraction',
+    title: 'Tooth Extraction',
+    description:
+      'Minimally invasive, comfortable extractions—including wisdom teeth—with attentive aftercare.',
+    icon: <Syringe className="w-6 h-6 text-teal-600" />,
+  },
+  {
+    id: 'cosmetic',
+    title: 'Cosmetic Dentistry',
+    description:
+      'Veneers, tooth-colored bonding, and smile makeovers crafted for natural, balanced aesthetics.',
+    icon: <Award className="w-6 h-6 text-sky-600" />,
+  },
+  {
+    id: 'pediatric',
+    title: 'Pediatric Dentistry',
+    description:
+      'Friendly, fear-free dental care for children focused on cavity prevention and healthy growing smiles.',
+    icon: <Baby className="w-6 h-6 text-teal-600" />,
+  },
+];
+
+const DROPDOWN_SERVICES = [
+  'General Dental Checkup',
+  ...SERVICES_LIST.map((s) => s.title),
+];
+
+const TIME_SLOTS = [
+  '10:00 AM',
+  '10:30 AM',
+  '11:00 AM',
+  '11:30 AM',
+  '12:00 PM',
+  '12:30 PM',
+  '02:00 PM',
+  '03:00 PM',
+  '04:00 PM',
+  '05:00 PM',
+  '06:00 PM',
+  '06:30 PM',
+  '07:00 PM',
+  '07:30 PM',
+];
+
+const WHY_CHOOSE_US = [
+  {
+    title: 'Experienced Dental Professionals',
+    description:
+      'Dedicated clinicians committed to accurate diagnosis, ethical advice, and gentle hands-on care.',
+    icon: <UserCheck className="w-7 h-7 text-sky-600" />,
+  },
+  {
+    title: 'Modern Dental Technology',
+    description:
+      'Digital X-rays, rotary endodontics, and precision instruments for faster, more comfortable visits.',
+    icon: <Cpu className="w-7 h-7 text-teal-600" />,
+  },
+  {
+    title: 'Comfortable Treatment',
+    description:
+      'A calm clinic ambiance and painless anesthesia techniques tailored even for anxious patients.',
+    icon: <HeartHandshake className="w-7 h-7 text-sky-600" />,
+  },
+  {
+    title: 'Strict Hygiene Standards',
+    description:
+      'Hospital-grade autoclave sterilization and disposable barriers ensure complete patient safety.',
+    icon: <ShieldCheck className="w-7 h-7 text-teal-600" />,
+  },
+];
+
+const DEMO_TESTIMONIALS = [
+  {
+    name: 'Rituparna Chatterjee',
+    treatment: 'Root Canal Treatment',
+    quote:
+      'I was very nervous about getting a root canal, but the doctor explained every step patiently and the entire procedure was completely painless. The clinic is spotless and welcoming.',
+    rating: 5,
+  },
+  {
+    name: 'Subhajit Mukherjee',
+    treatment: 'Teeth Cleaning & Whitening',
+    quote:
+      'Booking via WhatsApp was super convenient. The scaling and whitening session was gentle, and my teeth look noticeably brighter without any sensitivity.',
+    rating: 5,
+  },
+  {
+    name: 'Priya Agarwal',
+    treatment: 'Pediatric Dentistry',
+    quote:
+      'Brought my 7-year-old son for his first dental checkup. The team was so warm and patient that he actually enjoyed the visit. Highly recommend for families!',
+    rating: 5,
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    question: 'Is dental treatment painful?',
+    answer:
+      'Modern dentistry is designed to be as comfortable as possible. We use gentle local anesthetics, modern rotary instruments, and a calm, unhurried approach so that procedures like root canals, extractions, and cleanings are virtually painless.',
+  },
+  {
+    question: 'How often should I visit a dentist?',
+    answer:
+      'We generally recommend a routine dental checkup and professional cleaning every 6 months. Regular visits help catch small issues like early cavities or gum inflammation before they require complex treatment.',
+  },
+  {
+    question: 'Do you offer teeth whitening?',
+    answer:
+      'Yes! We offer safe, clinically supervised professional teeth whitening treatments tailored to your enamel sensitivity, helping lift years of coffee, tea, and everyday stains effectively.',
+  },
+  {
+    question: 'How can I book an appointment?',
+    answer:
+      'You can book directly through the Appointment form on this page—simply fill in your details and click "Book Appointment via WhatsApp" to send your request instantly. You can also call us at +91 8013892296 or tap the floating WhatsApp button anytime.',
+  },
+];
+
+// ============================================================================
+// CUSTOM SVG COMPONENTS
+// ============================================================================
+
+/** Custom Tooth Logo SVG for SmileCare Dental Clinic */
+const ToothLogo: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => (
+  <svg
+    viewBox="0 0 48 48"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    <rect width="48" height="48" rx="14" className="fill-sky-50" />
+    <path
+      d="M16.5 11.5C12.9 11.5 10.5 14.7 10.5 18.6C10.5 22.8 12.2 26.8 13.7 31.2C14.7 34.1 15.8 37.5 18 37.5C19.8 37.5 20.5 34.7 21.3 32.1C21.9 30.2 22.6 28.8 24 28.8C25.4 28.8 26.1 30.2 26.7 32.1C27.5 34.7 28.2 37.5 30 37.5C32.2 37.5 33.3 34.1 34.3 31.2C35.8 26.8 37.5 22.8 37.5 18.6C37.5 14.7 35.1 11.5 31.5 11.5C29.1 11.5 27.1 12.7 25.6 13.5C24.6 14 23.4 14 22.4 13.5C20.9 12.7 18.9 11.5 16.5 11.5Z"
+      className="fill-sky-600"
+    />
+    <path
+      d="M16.5 16.5C15.2 17.2 14.5 18.6 14.7 20.3"
+      stroke="white"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
+    <circle cx="33" cy="14" r="2.2" className="fill-teal-400" />
+  </svg>
+);
+
+/** Clean WhatsApp Brand Icon SVG */
+const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M12.031 2C6.51 2 2.02 6.49 2.02 12.011c0 1.763.46 3.485 1.335 5.004L2 22l5.115-1.341a9.96 9.96 0 0 0 4.916 1.292h.004c5.52 0 10.01-4.49 10.01-10.01C22.045 6.49 17.552 2 12.031 2zm5.816 14.218c-.244.688-1.425 1.317-1.969 1.399-.501.075-1.15.107-1.857-.117-.429-.136-.979-.318-1.685-.623-2.963-1.28-4.897-4.262-5.045-4.459-.148-.197-1.204-1.601-1.204-3.054 0-1.453.761-2.167 1.031-2.462.27-.295.59-.369.787-.369.197 0 .394.002.566.01.182.009.426-.069.666.509.244.589.835 2.037.909 2.185.074.148.123.32.025.517-.099.197-.148.32-.295.492-.148.172-.31.384-.443.516-.148.148-.301.308-.13.603.172.295.764 1.261 1.641 2.043 1.128 1.006 2.08 1.318 2.375 1.466.295.148.468.123.64-.074.172-.197.738-.861.935-1.156.197-.295.394-.246.664-.148.27.099 1.722.812 2.017.96.295.148.492.221.566.344.074.123.074.713-.17 1.401z" />
+  </svg>
+);
+
+// ============================================================================
+// UTILITY HOOK: SCROLL REVEAL ANIMATION
+// ============================================================================
+function useScrollReveal() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.12 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, isVisible };
+}
+
+const RevealSection: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+}> = ({ children, className = '' }) => {
+  const { ref, isVisible } = useScrollReveal();
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ease-out ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
+
+// ============================================================================
+// MAIN APPLICATION COMPONENT
+// ============================================================================
+export default function App() {
+  // Mobile navigation drawer state
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Image fallback states
+  const [heroImgError, setHeroImgError] = useState(false);
+  const [dentistImgError, setDentistImgError] = useState(false);
+
+  // FAQ accordion state (first question open by default)
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  // Appointment Form state
+  const [formData, setFormData] = useState({
+    fullName: '',
+    phone: '',
+    service: DROPDOWN_SERVICES[0],
+    date: '',
+    time: '',
+    message: '',
+  });
+
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  // Today's date in YYYY-MM-DD format for date input min attribute
+  const todayDateStr = new Date().toISOString().split('T')[0];
+
+  // SEO Metadata & Scroll listener
+  useEffect(() => {
+    document.title = `${CLINIC_CONFIG.name} | Gentle, Modern Dental Care in Kolkata`;
+
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if (!metaDesc) {
+      metaDesc = document.createElement('meta');
+      metaDesc.setAttribute('name', 'description');
+      document.head.appendChild(metaDesc);
+    }
+    metaDesc.setAttribute(
+      'content',
+      'SmileCare Dental Clinic offers gentle, modern, and personalized dental care including teeth cleaning, whitening, root canal treatment, dental implants, and orthodontics. Book your appointment via WhatsApp.'
+    );
+
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 16);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Smooth scroll helper
+  const scrollToSection = (sectionId: string) => {
+    setMobileMenuOpen(false);
+    const element = document.getElementById(sectionId);
+    if (element) {
+      const yOffset = -80; // Account for sticky navbar height
+      const y = element.getBoundingClientRect().top + window.scrollY + yOffset;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  };
+
+  // Pre-select a service from the Services section and scroll to appointment form
+  const handleBookService = (serviceTitle: string) => {
+    setFormData((prev) => ({ ...prev, service: serviceTitle }));
+    setFormErrors((prev) => ({ ...prev, service: '' }));
+    scrollToSection('appointment');
+  };
+
+  // Form field change handler
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (formErrors[name]) {
+      setFormErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  // Validate and open WhatsApp with pre-filled message
+  const handleAppointmentSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const errors: Record<string, string> = {};
+
+    const trimmedName = formData.fullName.trim();
+    const digitsOnlyPhone = formData.phone.replace(/\D/g, '');
+
+    if (!trimmedName) {
+      errors.fullName = 'Please enter your full name.';
+    } else if (trimmedName.length < 2) {
+      errors.fullName = 'Name must be at least 2 characters.';
+    }
+
+    if (!formData.phone.trim()) {
+      errors.phone = 'Please enter your phone number.';
+    } else if (digitsOnlyPhone.length < 10 || digitsOnlyPhone.length > 13) {
+      errors.phone = 'Please enter a valid 10-digit phone number.';
+    }
+
+    if (!formData.service) {
+      errors.service = 'Please select a dental service.';
+    }
+
+    if (!formData.date) {
+      errors.date = 'Please choose a preferred date.';
+    } else if (formData.date < todayDateStr) {
+      errors.date = 'Please select today or a future date.';
+    }
+
+    if (!formData.time) {
+      errors.time = 'Please choose a preferred time slot.';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    // Build exact WhatsApp message format requested
+    const messageText = `Hello SmileCare Dental Clinic!
+
+I would like to book a dental appointment.
+
+Name: ${trimmedName}
+Phone: ${formData.phone.trim()}
+Service: ${formData.service}
+Date: ${formData.date}
+Time: ${formData.time}
+Message: ${formData.message.trim() || 'None'}
+
+Please let me know the availability and confirm my appointment.
+
+Thank you!`;
+
+    const encodedMessage = encodeURIComponent(messageText);
+    const whatsappUrl = `${CLINIC_CONFIG.whatsappBaseUrl}?text=${encodedMessage}`;
+
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const navLinks = [
+    { label: 'Home', id: 'home' },
+    { label: 'About', id: 'about' },
+    { label: 'Services', id: 'services' },
+    { label: 'Reviews', id: 'reviews' },
+    { label: 'Contact', id: 'contact' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-white text-slate-700 font-sans antialiased selection:bg-sky-100 selection:text-sky-900">
+      {/* ====================================================================
+          1. STICKY NAVBAR
+      ==================================================================== */}
+      <header
+        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+          scrolled
+            ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-sky-100/80'
+            : 'bg-white/90 backdrop-blur-sm border-b border-transparent'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-20">
+            {/* Brand Logo */}
+            <button
+              type="button"
+              onClick={() => scrollToSection('home')}
+              className="flex items-center gap-3 text-left group focus:outline-none"
+              aria-label="SmileCare Dental Clinic Home"
+            >
+              <ToothLogo className="w-10 h-10 transition-transform duration-300 group-hover:scale-105" />
+              <div>
+                <span className="block text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">
+                  {CLINIC_CONFIG.name}
+                </span>
+                <span className="hidden sm:block text-xs font-medium text-teal-600">
+                  Modern Dental &amp; Implant Care
+                </span>
+              </div>
+            </button>
+
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center gap-8" aria-label="Main Navigation">
+              {navLinks.map((link) => (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => scrollToSection(link.id)}
+                  className="text-sm font-medium text-slate-600 hover:text-sky-600 transition-colors cursor-pointer"
+                >
+                  {link.label}
+                </button>
+              ))}
+            </nav>
+
+            {/* Desktop CTA */}
+            <div className="hidden md:flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => scrollToSection('appointment')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shadow-sm shadow-sky-200 transition-all duration-200 hover:shadow-md cursor-pointer"
+              >
+                <Calendar className="w-4 h-4" />
+                Book Appointment
+              </button>
+            </div>
+
+            {/* Mobile Hamburger Button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden p-2.5 rounded-xl text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition-colors"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white border-b border-sky-100 shadow-lg px-4 pt-2 pb-6 space-y-2">
+            {navLinks.map((link) => (
+              <button
+                key={link.id}
+                type="button"
+                onClick={() => scrollToSection(link.id)}
+                className="block w-full text-left px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition-colors"
+              >
+                {link.label}
+              </button>
+            ))}
+            <div className="pt-3">
+              <button
+                type="button"
+                onClick={() => scrollToSection('appointment')}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold shadow-sm transition-colors"
+              >
+                <Calendar className="w-4 h-4" />
+                Book Appointment
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main>
+        {/* ====================================================================
+            2. HERO SECTION (#home)
+        ==================================================================== */}
+        <section
+          id="home"
+          className="relative overflow-hidden bg-gradient-to-b from-sky-50/90 via-white to-white pt-12 pb-20 lg:pt-20 lg:pb-28"
+        >
+          {/* Subtle decorative light-blue & teal radial accents */}
+          <div
+            className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-sky-100/70 blur-3xl"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute top-40 -left-24 w-80 h-80 rounded-full bg-teal-100/50 blur-3xl"
+            aria-hidden="true"
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+              {/* Left Content */}
+              <div className="lg:col-span-6 space-y-7 text-center lg:text-left">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-100/80 border border-sky-200/70 text-sky-800 text-xs sm:text-sm font-semibold">
+                  <Sparkles className="w-4 h-4 text-teal-600" />
+                  Gentle &amp; Modern Dental Care
+                </div>
+
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold text-slate-900 tracking-tight leading-[1.12]">
+                  Your Smile Deserves the{' '}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-teal-500">
+                    Best Care
+                  </span>
+                </h1>
+
+                <p className="text-base sm:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                  Experience gentle, modern, and personalized dental care for a healthier,
+                  brighter smile.
+                </p>
+
+                {/* Hero CTA Buttons */}
+                <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('appointment')}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-semibold shadow-md shadow-sky-200/80 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  >
+                    <Calendar className="w-5 h-5" />
+                    Book Appointment
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('services')}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-sky-50 text-slate-800 font-semibold border border-sky-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  >
+                    Our Services
+                    <ArrowRight className="w-4 h-4 text-sky-600" />
+                  </button>
+                </div>
+
+                {/* Trust Badges */}
+                <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto lg:mx-0">
+                  {[
+                    {
+                      icon: <Award className="w-5 h-5 text-sky-600" />,
+                      label: 'Expert Care',
+                    },
+                    {
+                      icon: <Cpu className="w-5 h-5 text-teal-600" />,
+                      label: 'Modern Technology',
+                    },
+                    {
+                      icon: <HeartHandshake className="w-5 h-5 text-sky-600" />,
+                      label: 'Patient Comfort',
+                    },
+                  ].map((badge) => (
+                    <div
+                      key={badge.label}
+                      className="flex items-center justify-center lg:justify-start gap-2.5 px-4 py-3 rounded-2xl bg-white border border-sky-100 shadow-sm"
+                    >
+                      <div className="p-1.5 rounded-lg bg-sky-50">{badge.icon}</div>
+                      <span className="text-sm font-semibold text-slate-800">
+                        {badge.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right Hero Image */}
+              <div className="lg:col-span-6 relative">
+                <div className="relative rounded-3xl overflow-hidden shadow-xl shadow-sky-100/80 border-4 border-white bg-sky-50 aspect-[4/3]">
+                  {!heroImgError ? (
+                    <img
+                      src={CLINIC_CONFIG.images.hero}
+                      alt="Modern bright dental clinic interior at SmileCare Dental Clinic"
+                      className="w-full h-full object-cover"
+                      onError={() => setHeroImgError(true)}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-100 to-teal-50 p-8 text-center">
+                      <ToothLogo className="w-20 h-20 mb-4" />
+                      <p className="text-lg font-bold text-slate-800">
+                        {CLINIC_CONFIG.name}
+                      </p>
+                      <p className="text-sm text-slate-600 mt-1">
+                        Clean, Modern &amp; Patient-Friendly Dental Studio
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Floating Highlight Card */}
+                <div className="hidden sm:flex items-center gap-3.5 absolute -bottom-5 left-6 bg-white/95 backdrop-blur-md px-5 py-3.5 rounded-2xl shadow-lg shadow-sky-900/5 border border-sky-100">
+                  <div className="w-11 h-11 rounded-xl bg-teal-50 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-6 h-6 text-teal-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">
+                      100% Sterilized Care
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Hospital-grade hygiene protocols
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            3. ABOUT SECTION (#about)
+        ==================================================================== */}
+        <section id="about" className="py-20 lg:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <RevealSection>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                {/* Dentist Photo */}
+                <div className="lg:col-span-5">
+                  <div className="relative rounded-3xl overflow-hidden bg-sky-50 border border-sky-100 shadow-lg shadow-sky-100/60 aspect-[4/4.5] max-w-md mx-auto">
+                    {!dentistImgError ? (
+                      <img
+                        src={CLINIC_CONFIG.images.dentist}
+                        alt="Lead Dentist at SmileCare Dental Clinic"
+                        className="w-full h-full object-cover object-top"
+                        onError={() => setDentistImgError(true)}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-sky-50 to-teal-50 p-8 text-center">
+                        <Stethoscope className="w-16 h-16 text-sky-600 mb-4" />
+                        <p className="font-bold text-slate-900">
+                          {CLINIC_CONFIG.dentist.name}
+                        </p>
+                        <p className="text-sm text-slate-600 mt-1">
+                          {CLINIC_CONFIG.dentist.qualification}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* About Content */}
+                <div className="lg:col-span-7 space-y-6">
+                  <div>
+                    <span className="text-sm font-semibold uppercase tracking-wider text-teal-600">
+                      About Our Clinic
+                    </span>
+                    <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                      Your Trusted Partner in Dental Health
+                    </h2>
+                  </div>
+
+                  <p className="text-slate-600 leading-relaxed text-base sm:text-lg">
+                    {CLINIC_CONFIG.dentist.bio}
+                  </p>
+
+                  {/* Editable Dentist Qualification & Experience Card */}
+                  <div className="p-5 rounded-2xl bg-sky-50/80 border border-sky-100 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-lg font-bold text-slate-900">
+                        {CLINIC_CONFIG.dentist.name}
+                      </h3>
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white text-sky-700 border border-sky-200">
+                        Editable Demo Profile
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-sky-800">
+                      {CLINIC_CONFIG.dentist.qualification}
+                    </p>
+                    <p className="text-sm text-slate-600">
+                      {CLINIC_CONFIG.dentist.experience}
+                    </p>
+                  </div>
+
+                  {/* 3 Highlighted Pillars */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                    {[
+                      {
+                        title: 'Strict Hygiene & Sterilization',
+                        desc: 'Class-B autoclave protocols for every instrument.',
+                        icon: <ShieldCheck className="w-5 h-5 text-teal-600" />,
+                      },
+                      {
+                        title: 'Modern Dental Equipment',
+                        desc: 'Digital diagnostics & gentle rotary tools.',
+                        icon: <Cpu className="w-5 h-5 text-sky-600" />,
+                      },
+                      {
+                        title: 'Gentle Patient Comfort',
+                        desc: 'Calm, unhurried & painless treatments.',
+                        icon: <HeartHandshake className="w-5 h-5 text-teal-600" />,
+                      },
+                    ].map((pillar) => (
+                      <div
+                        key={pillar.title}
+                        className="p-4 rounded-2xl bg-white border border-slate-100 shadow-sm hover:border-sky-200 transition-colors"
+                      >
+                        <div className="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center mb-3">
+                          {pillar.icon}
+                        </div>
+                        <h4 className="text-sm font-bold text-slate-900 leading-snug">
+                          {pillar.title}
+                        </h4>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                          {pillar.desc}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </RevealSection>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            4. SERVICES SECTION (#services)
+        ==================================================================== */}
+        <section id="services" className="py-20 lg:py-24 bg-sky-50/50 border-y border-sky-100/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <RevealSection>
+              <div className="text-center max-w-2xl mx-auto mb-14">
+                <span className="text-sm font-semibold uppercase tracking-wider text-teal-600">
+                  Comprehensive Treatments
+                </span>
+                <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                  Our Dental Services
+                </h2>
+                <p className="mt-3 text-slate-600 text-base sm:text-lg">
+                  From routine preventive care to complete smile makeovers, we provide
+                  modern treatments tailored to your needs.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {SERVICES_LIST.map((service) => (
+                  <div
+                    key={service.id}
+                    className="group flex flex-col justify-between bg-white rounded-2xl p-6 border border-sky-100/90 shadow-sm hover:shadow-lg hover:shadow-sky-100/80 hover:-translate-y-1 transition-all duration-300"
+                  >
+                    <div>
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-50 to-teal-50 border border-sky-100 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        {service.icon}
+                      </div>
+                      <h3 className="text-lg font-bold text-slate-900 mb-2">
+                        {service.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {service.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={() => handleBookService(service.title)}
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white text-sm font-semibold transition-colors duration-200 cursor-pointer"
+                      >
+                        Book Now
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </RevealSection>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            5. WHY CHOOSE US
+        ==================================================================== */}
+        <section className="py-20 lg:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <RevealSection>
+              <div className="rounded-3xl bg-gradient-to-br from-sky-50 via-sky-50/60 to-teal-50/50 border border-sky-100 p-8 sm:p-12 lg:p-14">
+                <div className="text-center max-w-2xl mx-auto mb-12">
+                  <span className="text-sm font-semibold uppercase tracking-wider text-teal-600">
+                    The SmileCare Difference
+                  </span>
+                  <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                    Why Choose Us
+                  </h2>
+                  <p className="mt-3 text-slate-600">
+                    We combine clinical excellence with genuine compassion to make every
+                    visit stress-free.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {WHY_CHOOSE_US.map((item) => (
+                    <div
+                      key={item.title}
+                      className="bg-white rounded-2xl p-6 border border-sky-100/80 shadow-sm hover:shadow-md transition-all duration-300"
+                    >
+                      <div className="w-13 h-13 rounded-2xl bg-sky-50 flex items-center justify-center mb-4 p-3">
+                        {item.icon}
+                      </div>
+                      <h3 className="text-base font-bold text-slate-900 mb-2">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </RevealSection>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            6. APPOINTMENT BOOKING SECTION (#appointment)
+        ==================================================================== */}
+        <section
+          id="appointment"
+          className="py-20 lg:py-24 bg-sky-50/60 border-y border-sky-100/80"
+        >
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <RevealSection>
+              <div className="text-center max-w-2xl mx-auto mb-12">
+                <span className="text-sm font-semibold uppercase tracking-wider text-teal-600">
+                  Quick &amp; Direct Booking
+                </span>
+                <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                  Book Your Appointment
+                </h2>
+                <p className="mt-3 text-slate-600">
+                  Fill in your preferred details below and send your request directly to
+                  our clinic on WhatsApp for quick confirmation.
+                </p>
+              </div>
+
+              <div className="bg-white rounded-3xl shadow-xl shadow-sky-900/5 border border-sky-100 p-6 sm:p-10">
+                <form onSubmit={handleAppointmentSubmit} noValidate className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Full Name */}
+                    <div>
+                      <label
+                        htmlFor="fullName"
+                        className="block text-sm font-semibold text-slate-800 mb-2"
+                      >
+                        Full Name <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        id="fullName"
+                        name="fullName"
+                        type="text"
+                        value={formData.fullName}
+                        onChange={handleInputChange}
+                        placeholder="e.g., Rahul Sharma"
+                        className={`w-full px-4 py-3 rounded-xl border bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all ${
+                          formErrors.fullName
+                            ? 'border-rose-400 focus:ring-rose-200'
+                            : 'border-slate-200 focus:border-sky-500 focus:ring-sky-100'
+                        }`}
+                      />
+                      {formErrors.fullName && (
+                        <p className="mt-1.5 text-xs text-rose-600 flex items-center gap-1">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          {formErrors.fullName}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Phone Number */}
+                    <div>
+                      <label
+                        htmlFor="phone"
+                        className="block text-sm font-semibold text-slate-800 mb-2"
+                      >
+                        Phone Number <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="e.g., 9876543210"
+                        className={`w-full px-4 py-3 rounded-xl border bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all ${
+                          formErrors.phone
+                            ? 'border-rose-400 focus:ring-rose-200'
+                            : 'border-slate-200 focus:border-sky-500 focus:ring-sky-100'
+                        }`}
+                      />
+                      {formErrors.phone && (
+                        <p className="mt-1.5 text-xs text-rose-600 flex items-center gap-1">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          {formErrors.phone}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Dental Service Dropdown */}
+                    <div>
+                      <label
+                        htmlFor="service"
+                        className="block text-sm font-semibold text-slate-800 mb-2"
+                      >
+                        Dental Service <span className="text-rose-500">*</span>
+                      </label>
+                      <select
+                        id="service"
+                        name="service"
+                        value={formData.service}
+                        onChange={handleInputChange}
+                        className={`w-full px-4 py-3 rounded-xl border bg-white text-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                          formErrors.service
+                            ? 'border-rose-400 focus:ring-rose-200'
+                            : 'border-slate-200 focus:border-sky-500 focus:ring-sky-100'
+                        }`}
+                      >
+                        {DROPDOWN_SERVICES.map((svc) => (
+                          <option key={svc} value={svc}>
+                            {svc}
+                          </option>
+                        ))}
+                      </select>
+                      {formErrors.service && (
+                        <p className="mt-1.5 text-xs text-rose-600 flex items-center gap-1">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          {formErrors.service}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Preferred Date */}
+                    <div>
+                      <label
+                        htmlFor="date"
+                        className="block text-sm font-semibold text-slate-800 mb-2"
+                      >
+                        Preferred Date <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        id="date"
+                        name="date"
+                        type="date"
+                        min={todayDateStr}
+                        value={formData.date}
+                        onChange={handleInputChange}
+                        className={`w-full px-4 py-3 rounded-xl border bg-white text-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                          formErrors.date
+                            ? 'border-rose-400 focus:ring-rose-200'
+                            : 'border-slate-200 focus:border-sky-500 focus:ring-sky-100'
+                        }`}
+                      />
+                      {formErrors.date && (
+                        <p className="mt-1.5 text-xs text-rose-600 flex items-center gap-1">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          {formErrors.date}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Preferred Time */}
+                    <div className="md:col-span-2">
+                      <label
+                        htmlFor="time"
+                        className="block text-sm font-semibold text-slate-800 mb-2"
+                      >
+                        Preferred Time <span className="text-rose-500">*</span>
+                      </label>
+                      <select
+                        id="time"
+                        name="time"
+                        value={formData.time}
+                        onChange={handleInputChange}
+                        className={`w-full px-4 py-3 rounded-xl border bg-white text-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                          formErrors.time
+                            ? 'border-rose-400 focus:ring-rose-200'
+                            : 'border-slate-200 focus:border-sky-500 focus:ring-sky-100'
+                        }`}
+                      >
+                        <option value="">Select a preferred time slot</option>
+                        {TIME_SLOTS.map((slot) => (
+                          <option key={slot} value={slot}>
+                            {slot}
+                          </option>
+                        ))}
+                      </select>
+                      {formErrors.time && (
+                        <p className="mt-1.5 text-xs text-rose-600 flex items-center gap-1">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          {formErrors.time}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Additional Message */}
+                    <div className="md:col-span-2">
+                      <label
+                        htmlFor="message"
+                        className="block text-sm font-semibold text-slate-800 mb-2"
+                      >
+                        Additional Message{' '}
+                        <span className="text-slate-400 font-normal">(Optional)</span>
+                      </label>
+                      <textarea
+                        id="message"
+                        name="message"
+                        rows={3}
+                        value={formData.message}
+                        onChange={handleInputChange}
+                        placeholder="Share any symptoms, questions, or special requests..."
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition-all resize-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="pt-2">
+                    <button
+                      type="submit"
+                      className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base shadow-md shadow-emerald-200/80 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                    >
+                      <WhatsAppIcon className="w-5 h-5" />
+                      Book Appointment via WhatsApp
+                    </button>
+                    <p className="mt-3 text-center text-xs text-slate-500">
+                      Clicking this button will open WhatsApp with your appointment
+                      request pre-filled so our clinic can confirm availability.
+                    </p>
+                  </div>
+                </form>
+              </div>
+            </RevealSection>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            7. TESTIMONIALS (#reviews)
+        ==================================================================== */}
+        <section id="reviews" className="py-20 lg:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <RevealSection>
+              <div className="text-center max-w-2xl mx-auto mb-12">
+                <span className="text-sm font-semibold uppercase tracking-wider text-teal-600">
+                  Patient Stories
+                </span>
+                <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                  What Our Patients Say
+                </h2>
+                <div className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-medium">
+                  Demo Testimonials — Sample Placeholder Reviews (Not Verified)
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {DEMO_TESTIMONIALS.map((review) => (
+                  <div
+                    key={review.name}
+                    className="flex flex-col justify-between bg-sky-50/40 rounded-2xl p-7 border border-sky-100 shadow-sm hover:shadow-md transition-all duration-300"
+                  >
+                    <div>
+                      <div className="flex items-center gap-1 mb-4" aria-label="5 out of 5 stars">
+                        {Array.from({ length: review.rating }).map((_, idx) => (
+                          <Star
+                            key={idx}
+                            className="w-4 h-4 fill-amber-400 text-amber-400"
+                          />
+                        ))}
+                      </div>
+                      <p className="text-slate-700 text-sm sm:text-base leading-relaxed italic">
+                        &ldquo;{review.quote}&rdquo;
+                      </p>
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-sky-100 flex items-center justify-between">
+                      <div>
+                        <p className="font-bold text-slate-900 text-sm">
+                          {review.name}
+                        </p>
+                        <p className="text-xs text-teal-700 font-medium">
+                          {review.treatment}
+                        </p>
+                      </div>
+                      <span className="text-[11px] font-medium text-slate-400 bg-white px-2 py-0.5 rounded-md border border-slate-100">
+                        Demo
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </RevealSection>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            8. FAQ SECTION (#faq)
+        ==================================================================== */}
+        <section id="faq" className="py-20 lg:py-24 bg-sky-50/50 border-y border-sky-100/70">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <RevealSection>
+              <div className="text-center mb-12">
+                <span className="text-sm font-semibold uppercase tracking-wider text-teal-600">
+                  Common Questions
+                </span>
+                <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                  Frequently Asked Questions
+                </h2>
+              </div>
+
+              <div className="space-y-4">
+                {FAQ_ITEMS.map((item, index) => {
+                  const isOpen = openFaqIndex === index;
+                  return (
+                    <div
+                      key={item.question}
+                      className="bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden transition-all"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIndex(isOpen ? null : index)}
+                        className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left focus:outline-none cursor-pointer"
+                        aria-expanded={isOpen}
+                      >
+                        <span className="text-base font-bold text-slate-900">
+                          {item.question}
+                        </span>
+                        <ChevronDown
+                          className={`w-5 h-5 text-sky-600 shrink-0 transition-transform duration-300 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      <div
+                        className={`grid transition-all duration-300 ease-in-out ${
+                          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="px-6 pb-5 text-sm sm:text-base text-slate-600 leading-relaxed border-t border-slate-50 pt-3">
+                            {item.answer}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </RevealSection>
+          </div>
+        </section>
+
+        {/* ====================================================================
+            9. CONTACT SECTION (#contact)
+        ==================================================================== */}
+        <section id="contact" className="py-20 lg:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <RevealSection>
+              <div className="text-center max-w-2xl mx-auto mb-14">
+                <span className="text-sm font-semibold uppercase tracking-wider text-teal-600">
+                  Visit Us
+                </span>
+                <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                  Contact {CLINIC_CONFIG.name}
+                </h2>
+                <p className="mt-3 text-slate-600">
+                  Have a question or need dental care? Reach out to us by phone,
+                  WhatsApp, or visit our clinic in Kolkata.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                {/* Contact Details Card */}
+                <div className="lg:col-span-6 bg-sky-50/60 rounded-3xl p-8 border border-sky-100 flex flex-col justify-between space-y-6">
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-900">
+                        {CLINIC_CONFIG.name}
+                      </h3>
+                      <p className="text-sm text-teal-700 font-medium mt-0.5">
+                        {CLINIC_CONFIG.tagline}
+                      </p>
+                    </div>
+
+                    <div className="space-y-5">
+                      {/* Phone */}
+                      <div className="flex items-start gap-4">
+                        <div className="w-11 h-11 rounded-xl bg-white border border-sky-100 flex items-center justify-center shrink-0 shadow-sm">
+                          <Phone className="w-5 h-5 text-sky-600" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            Phone Number
+                          </p>
+                          <a
+                            href={CLINIC_CONFIG.telLink}
+                            className="text-base font-bold text-slate-900 hover:text-sky-600 transition-colors"
+                          >
+                            {CLINIC_CONFIG.phoneDisplay}
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Address */}
+                      <div className="flex items-start gap-4">
+                        <div className="w-11 h-11 rounded-xl bg-white border border-sky-100 flex items-center justify-center shrink-0 shadow-sm">
+                          <MapPin className="w-5 h-5 text-teal-600" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            Clinic Address ({CLINIC_CONFIG.address.note})
+                          </p>
+                          <p className="text-sm sm:text-base font-medium text-slate-800 mt-0.5">
+                            {CLINIC_CONFIG.address.line1}
+                            <br />
+                            {CLINIC_CONFIG.address.line2}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Opening Hours */}
+                      <div className="flex items-start gap-4">
+                        <div className="w-11 h-11 rounded-xl bg-white border border-sky-100 flex items-center justify-center shrink-0 shadow-sm">
+                          <Clock className="w-5 h-5 text-sky-600" />
+                        </div>
+                        <div className="w-full">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                            Opening Hours
+                          </p>
+                          <div className="space-y-1">
+                            {CLINIC_CONFIG.openingHours.map((slot) => (
+                              <div
+                                key={slot.days}
+                                className="flex flex-wrap justify-between gap-2 text-sm text-slate-700"
+                              >
+                                <span className="font-semibold text-slate-900">
+                                  {slot.days}:
+                                </span>
+                                <span>{slot.hours}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Direct WhatsApp Button */}
+                  <div className="pt-2">
+                    <a
+                      href={CLINIC_CONFIG.floatingWhatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition-all duration-200"
+                    >
+                      <WhatsAppIcon className="w-5 h-5" />
+                      Chat on WhatsApp
+                    </a>
+                  </div>
+                </div>
+
+                {/* Styled Google Maps Placeholder Card */}
+                <div className="lg:col-span-6 rounded-3xl overflow-hidden border border-sky-100 bg-gradient-to-br from-sky-100/80 via-sky-50 to-teal-50 p-8 flex flex-col items-center justify-center text-center relative min-h-[320px]">
+                  {/* Subtle decorative map grid lines */}
+                  <div
+                    className="absolute inset-0 opacity-30 pointer-events-none"
+                    style={{
+                      backgroundImage:
+                        'radial-gradient(#0284c7 1px, transparent 1px)',
+                      backgroundSize: '24px 24px',
+                    }}
+                    aria-hidden="true"
+                  />
+
+                  <div className="relative z-10 bg-white/95 backdrop-blur-sm rounded-2xl p-7 shadow-lg shadow-sky-900/5 border border-sky-100 max-w-sm w-full">
+                    <div className="w-14 h-14 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center mx-auto mb-4">
+                      <MapPin className="w-7 h-7 text-sky-600" />
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      Kolkata Clinic Location
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-1.5">
+                      {CLINIC_CONFIG.address.line1}, {CLINIC_CONFIG.address.line2}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Google Maps Placeholder — Embed your clinic map here
+                    </p>
+                    <a
+                      href={CLINIC_CONFIG.address.mapsQueryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-5 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition-colors w-full"
+                    >
+                      Get Directions
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </RevealSection>
+          </div>
+        </section>
+      </main>
+
+      {/* ====================================================================
+          10. FOOTER
+      ==================================================================== */}
+      <footer className="bg-sky-50/70 border-t border-sky-100 text-slate-700">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+            {/* Brand */}
+            <div className="md:col-span-5 space-y-4">
+              <div className="flex items-center gap-3">
+                <ToothLogo className="w-10 h-10" />
+                <div>
+                  <span className="block text-lg font-bold text-slate-900">
+                    {CLINIC_CONFIG.name}
+                  </span>
+                  <span className="block text-xs font-medium text-teal-700">
+                    {CLINIC_CONFIG.tagline}
+                  </span>
+                </div>
+              </div>
+              <p className="text-sm text-slate-600 max-w-sm leading-relaxed">
+                Dedicated to providing gentle, hygienic, and modern dental treatments
+                for patients of all ages in a calm and caring environment.
+              </p>
+            </div>
+
+            {/* Quick Navigation */}
+            <div className="md:col-span-3">
+              <h4 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4">
+                Quick Links
+              </h4>
+              <ul className="space-y-2.5 text-sm">
+                {[
+                  { label: 'Home', id: 'home' },
+                  { label: 'About', id: 'about' },
+                  { label: 'Services', id: 'services' },
+                  { label: 'Reviews', id: 'reviews' },
+                  { label: 'FAQ', id: 'faq' },
+                  { label: 'Contact', id: 'contact' },
+                ].map((link) => (
+                  <li key={link.id}>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection(link.id)}
+                      className="text-slate-600 hover:text-sky-600 transition-colors cursor-pointer"
+                    >
+                      {link.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Contact Summary */}
+            <div className="md:col-span-4 space-y-3">
+              <h4 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-4">
+                Contact Information
+              </h4>
+              <p className="text-sm text-slate-600 flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-sky-600 shrink-0" />
+                <a href={CLINIC_CONFIG.telLink} className="hover:text-sky-600 font-medium">
+                  {CLINIC_CONFIG.phoneDisplay}
+                </a>
+              </p>
+              <p className="text-sm text-slate-600 flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                <span>
+                  {CLINIC_CONFIG.address.line1}, {CLINIC_CONFIG.address.line2}
+                </span>
+              </p>
+              <p className="text-sm text-slate-600 flex items-center gap-2.5">
+                <Clock className="w-4 h-4 text-sky-600 shrink-0" />
+                <span>Mon–Sat: 10:00 AM – 8:00 PM</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-12 pt-6 border-t border-sky-200/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>
+              &copy; {new Date().getFullYear()} {CLINIC_CONFIG.name}. All rights reserved.
+            </p>
+            <p>Designed for modern patient care &amp; easy WhatsApp booking.</p>
+          </div>
+        </div>
+      </footer>
+
+      {/* ====================================================================
+          FLOATING WHATSAPP BUTTON (FIXED BOTTOM-RIGHT)
+      ==================================================================== */}
+      <a
+        href={CLINIC_CONFIG.floatingWhatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Book dental appointment on WhatsApp"
+        className="group fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5"
+      >
+        {/* Hover Tooltip (Desktop) */}
+        <span className="hidden sm:inline-block px-3.5 py-2 rounded-xl bg-white text-slate-800 text-xs font-semibold shadow-lg border border-sky-100 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 pointer-events-none">
+          Book on WhatsApp
+        </span>
+
+        {/* Pulsing Circle Button */}
+        <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/30 transition-transform duration-200 group-hover:scale-105">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-30" />
+          <WhatsAppIcon className="w-7 h-7 relative z-10" />
+        </span>
+      </a>
+    </div>
+  );
+}
